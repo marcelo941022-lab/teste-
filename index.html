@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Loja de Roupas — Demo</title>
+  <!--
+    Arquivo de teste: index.html
+    Como usar no GitHub Pages:
+      1) Crie um repositório no GitHub
+      2) Adicione este arquivo como `index.html` na raiz
+      3) Faça commit e push
+      4) Vá em Settings -> Pages e ative a branch principal (main/master) como Source
+      5) Aguarde alguns minutos e acesse https://<seu-usuario>.github.io/<seu-repo>/
+  -->
+  <meta name="description" content="Demo de loja de roupas - página estática para testes e deploy no GitHub Pages" />
+  <style>
+    /* Reset simples */
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#f6f7fb; --card:#ffffff; --accent:#ff5a5f; --muted:#6b7280; --shadow: 0 6px 18px rgba(12,18,30,0.08);
+      --maxw:1200px; --radius:14px;
+    }
+    body{font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background:var(--bg); color:#111; line-height:1.4;}
+    .container{max-width:var(--maxw);margin:32px auto;padding:16px}
+
+    /* Header */
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:52px;height:52px;background:linear-gradient(135deg,#ffeaea,#fff1f1);border-radius:10px;display:grid;place-items:center;font-weight:700;color:var(--accent)}
+    nav a{margin-left:12px;text-decoration:none;color:var(--muted);font-weight:600}
+
+    /* Hero */
+    .hero{background:linear-gradient(90deg, rgba(255,90,95,0.06), rgba(255,90,95,0.02));border-radius:var(--radius);padding:28px;display:flex;gap:20px;align-items:center}
+    .hero .text{flex:1}
+    .hero h1{font-size:clamp(20px,3vw,32px);margin-bottom:8px}
+    .hero p{color:var(--muted);margin-bottom:12px}
+    .cta{background:var(--accent);color:#fff;padding:10px 16px;border-radius:10px;border:none;font-weight:700;cursor:pointer}
+
+    /* Grid de produtos */
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px;margin-top:18px}
+    .card{background:var(--card);border-radius:12px;padding:12px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+    .thumb{height:220px;border-radius:10px;overflow:hidden;display:block;background:#eee}
+    .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+    .info{padding:10px 4px;flex:1;display:flex;flex-direction:column}
+    .title{font-weight:700;margin-bottom:6px}
+    .price{margin-top:auto;font-weight:800}
+
+    /* Cart */
+    .cart-btn{position:relative}
+    .badge{position:absolute;top:-6px;right:-8px;background:var(--accent);color:#fff;padding:4px 7px;border-radius:999px;font-weight:700;font-size:13px}
+    .cart-modal{position:fixed;right:16px;bottom:16px;background:var(--card);width:360px;max-width:92vw;border-radius:12px;padding:12px;box-shadow:0 24px 60px rgba(2,6,23,0.15);display:none;flex-direction:column}
+    .cart-modal.show{display:flex}
+    .cart-list{max-height:320px;overflow:auto;margin-top:8px}
+    .cart-item{display:flex;gap:10px;align-items:center;padding:8px 4px;border-bottom:1px solid #f1f1f4}
+    .cart-item img{width:56px;height:56px;object-fit:cover;border-radius:8px}
+    .cart-total{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-weight:800}
+    .small{font-size:13px;color:var(--muted)}
+
+    /* Footer */
+    footer{margin-top:28px;padding:18px;border-radius:8px;text-align:center;color:var(--muted);font-size:14px}
+
+    /* Responsividade */
+    @media (max-width:640px){header{flex-direction:column;align-items:flex-start} .hero{flex-direction:column;align-items:flex-start}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">LR</div>
+        <div>
+          <div style="font-weight:800">Loja Rápida</div>
+          <div class="small">Demo • teste para GitHub Pages</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <nav>
+          <a href="#">Início</a>
+          <a href="#produtos">Produtos</a>
+          <a href="#sobre">Sobre</a>
+        </nav>
+        <button class="cart-btn" id="openCart" aria-label="Abrir carrinho">🛒<span class="badge" id="cartCount">0</span></button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="text">
+        <h1>Moda simples, visual moderno</h1>
+        <p>Peças selecionadas para o seu dia a dia. Esta é uma demo estática — experimente adicionar itens ao carrinho.</p>
+        <button class="cta" id="shopNow">Ver produtos</button>
+      </div>
+      <div style="width:220px;height:140px;background:linear-gradient(180deg,#fff,#fff);border-radius:12px;display:grid;place-items:center;box-shadow:var(--shadow)">
+        <div style="text-align:center">
+          <div style="font-weight:800;font-size:20px">-20%</div>
+          <div class="small">Coleção outono</div>
+        </div>
+      </div>
+    </section>
+
+    <main id="produtos">
+      <div class="grid" id="productGrid">
+        <!-- Produtos injetados por JS -->
+      </div>
+    </main>
+
+    <div class="cart-modal" id="cartModal" role="dialog" aria-label="Carrinho de compras">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong>Carrinho</strong>
+        <button id="closeCart">✕</button>
+      </div>
+      <div class="cart-list" id="cartList">
+        <div class="small">Carrinho vazio</div>
+      </div>
+      <div class="cart-total">
+        <div class="small">Total</div>
+        <div id="cartTotal">R$ 0,00</div>
+      </div>
+      <div style="margin-top:10px;display:flex;gap:8px">
+        <button class="cta" id="checkout">Finalizar</button>
+        <button id="clearCart" style="padding:10px;border-radius:10px;border:1px solid #eee;background:transparent;cursor:pointer">Limpar</button>
+      </div>
+    </div>
+
+    <footer id="sobre">
+      Demo de loja de roupas — feito para testes. Para personalizar, abra o arquivo `index.html` e altere a lista `products` no final do arquivo.
+    </footer>
+  </div>
+
+  <script>
+    // Dados de exemplo — substitua ou aumente como quiser.
+    const products = [
+      { id: 1, title: 'Camiseta Básica', price: 59.9, img: 'https://images.unsplash.com/photo-1520975698518-2f8b2df2f6c7?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=1' },
+      { id: 2, title: 'Jaqueta Jeans', price: 199.0, img: 'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=2' },
+      { id: 3, title: 'Vestido Floral', price: 149.5, img: 'https://images.unsplash.com/photo-1495121605193-b116b5b09b04?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=3' },
+      { id: 4, title: 'Calça Chino', price: 129.9, img: 'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=4' },
+      { id: 5, title: 'Moletom Oversized', price: 179.0, img: 'https://images.unsplash.com/photo-1530845640853-30a3f6e7e6b2?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=5' },
+      { id: 6, title: 'Tênis Casual', price: 249.9, img: 'https://images.unsplash.com/photo-1519744792095-2f2205e87b6f?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=6' }
+    ];
+
+    // Estado do carrinho em memória (somente para demo)
+    let cart = [];
+
+    const productGrid = document.getElementById('productGrid');
+    const cartCount = document.getElementById('cartCount');
+    const cartModal = document.getElementById('cartModal');
+    const cartList = document.getElementById('cartList');
+    const cartTotal = document.getElementById('cartTotal');
+
+    function formatPrice(n){
+      return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function renderProducts(){
+      productGrid.innerHTML = '';
+      products.forEach(p => {
+        const el = document.createElement('article');
+        el.className = 'card';
+        el.innerHTML = `
+          <a class="thumb" href="#" data-id="${p.id}"><img loading="lazy" src="${p.img}" alt="${p.title}"></a>
+          <div class="info">
+            <div class="title">${p.title}</div>
+            <div class="small">Moda • Casual</div>
+            <div class="price">${formatPrice(p.price)}</div>
+            <div style="margin-top:10px;display:flex;gap:8px">
+              <button data-add="${p.id}" style="flex:1;padding:8px;border-radius:10px;border:1px solid #eee;cursor:pointer">Adicionar</button>
+              <button data-buy="${p.id}" class="cta">Comprar</button>
+            </div>
+          </div>
+        `;
+        productGrid.appendChild(el);
+      });
+    }
+
+    function updateCartUI(){
+      cartCount.textContent = cart.reduce((s,i)=>s+i.q,0);
+      if(cart.length===0){
+        cartList.innerHTML = '<div class="small">Carrinho vazio</div>';
+        cartTotal.textContent = formatPrice(0);
+        return;
+      }
+      cartList.innerHTML = '';
+      let sum = 0;
+      cart.forEach(item => {
+        const prod = products.find(p => p.id===item.id);
+        const row = document.createElement('div');
+        row.className='cart-item';
+        row.innerHTML = `
+          <img src="${prod.img}" alt="${prod.title}">
+          <div style="flex:1">
+            <div style="font-weight:700">${prod.title}</div>
+            <div class="small">${formatPrice(prod.price)} • x${item.q}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+            <button data-plus="${item.id}" style="padding:6px;border-radius:8px;border:1px solid #eee;cursor:pointer">+</button>
+            <button data-minus="${item.id}" style="padding:6px;border-radius:8px;border:1px solid #eee;cursor:pointer">−</button>
+          </div>
+        `;
+        cartList.appendChild(row);
+        sum += prod.price * item.q;
+      });
+      cartTotal.textContent = formatPrice(sum);
+    }
+
+    function addToCart(id, qty = 1){
+      const existing = cart.find(i=>i.id===id);
+      if(existing) existing.q += qty; else cart.push({id, q:qty});
+      updateCartUI();
+    }
+
+    function removeFromCart(id){
+      cart = cart.filter(i=>i.id!==id);
+      updateCartUI();
+    }
+
+    // Eventos
+    document.body.addEventListener('click', e=>{
+      if(e.target.matches('[data-add]')){
+        const id = Number(e.target.getAttribute('data-add'));
+        addToCart(id,1);
+      }
+      if(e.target.matches('[data-buy]')){
+        const id = Number(e.target.getAttribute('data-buy'));
+        addToCart(id,1);
+        openCart();
+      }
+      if(e.target.matches('#openCart')){
+        openCart();
+      }
+      if(e.target.matches('#closeCart')){
+        closeCart();
+      }
+      if(e.target.matches('[data-plus]')){
+        const id = Number(e.target.getAttribute('data-plus'));
+        addToCart(id,1);
+      }
+      if(e.target.matches('[data-minus]')){
+        const id = Number(e.target.getAttribute('data-minus'));
+        const it = cart.find(i=>i.id===id);
+        if(!it) return;
+        it.q -= 1;
+        if(it.q<=0) removeFromCart(id);
+        updateCartUI();
+      }
+      if(e.target.matches('#clearCart')){
+        cart = [];
+        updateCartUI();
+      }
+      if(e.target.matches('#checkout')){
+        if(cart.length===0){ alert('Seu carrinho está vazio.'); return; }
+        // Demo: apenas limpa e mostra mensagem
+        const total = cart.reduce((s,i)=>s + (products.find(p=>p.id===i.id).price * i.q), 0);
+        alert('Obrigado pela compra! Total: ' + formatPrice(total) + '\n(esta é uma demo — sem pagamento real)');
+        cart = [];
+        updateCartUI();
+        closeCart();
+      }
+    });
+
+    function openCart(){ cartModal.classList.add('show'); }
+    function closeCart(){ cartModal.classList.remove('show'); }
+
+    // Smooth scroll to products
+    document.getElementById('shopNow').addEventListener('click', ()=>{
+      document.getElementById('produtos').scrollIntoView({behavior:'smooth'});
+    });
+
+    // Inicialização
+    renderProducts();
+    updateCartUI();
+
+    // Observações: este arquivo é estático. Para dados dinâmicos, usar um backend ou APIs.
+  </script>
+</body>
+</html>
